@@ -1,0 +1,64 @@
+{
+    "type": "filament",
+    "from": "User",
+    "inherits": "Generic ABS",
+    "name": "ABS Structural Flange 99.5% (UR7e-Pika)",
+    "filament_settings_id": [
+        "ABS Structural Flange 99.5% (UR7e-Pika)"
+    ],
+    "version": "1.10.0.0",
+    "filament_type": [
+        "ABS"
+    ],
+    "filament_shrink": [
+        "99.5%"
+    ],
+    "nozzle_temperature": [
+        "270"
+    ],
+    "nozzle_temperature_initial_layer": [
+        "270"
+    ],
+    "hot_plate_temp": [
+        "100"
+    ],
+    "hot_plate_temp_initial_layer": [
+        "100"
+    ],
+    "textured_plate_temp": [
+        "100"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "100"
+    ],
+    "eng_plate_temp": [
+        "100"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "100"
+    ],
+    "additional_cooling_fan_speed": [
+        "0"
+    ],
+    "close_fan_the_first_x_layers": [
+        "4"
+    ],
+    "fan_min_speed": [
+        "10"
+    ],
+    "fan_max_speed": [
+        "35"
+    ],
+    "overhang_fan_speed": [
+        "60"
+    ],
+    "compatible_printers": [
+        "Bambu Lab X1 Carbon 0.4 nozzle",
+        "Bambu Lab X1 0.4 nozzle",
+        "Bambu Lab X1E 0.4 nozzle",
+        "Bambu Lab P1S 0.4 nozzle",
+        "Bambu Lab P1P 0.4 nozzle",
+        "Bambu Lab H2D 0.4 nozzle",
+        "Bambu Lab P2S 0.4 nozzle"
+    ]
+}

@@ -1,0 +1,30 @@
+# Local state: keys, credentials, caches, runtime locks, outputs (NEVER commit!)
+.local_state/
+.env
+.env.*
+*pi-auth.json
+*api-key*
+*credential*
+
+# Downloaded third-party repos, runtimes, virtualenvs, and local tools
+ORA/
+ora-local/
+tools/
+envs/
+.venv/
+venv/
+third_party/
+
+# Calibration captures / debug images / temporary dumps
+outputs/
+captures/
+*.log
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
