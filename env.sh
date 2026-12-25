@@ -38,6 +38,10 @@ export TORCH_HOME="${RUA_STATE_DIR}/cache/torch"
 export TRITON_CACHE_DIR="${RUA_STATE_DIR}/cache/triton"
 export TMPDIR="${RUA_STATE_DIR}/tmp"
 
+# Always bypass HTTP/SOCKS proxies for loopback services (SAM3, GraspNet, cell board, vLLM)
+export NO_PROXY="127.0.0.1,localhost,::1${NO_PROXY:+,${NO_PROXY}}"
+export no_proxy="${NO_PROXY}"
+
 # ORA keys, config, simulator root, outputs, and real-cell runtime state
 export ORA_CONFIG_HOME="${RUA_STATE_DIR}/config/ora"
 export ORA_LOCAL_ROOT="${RUA_REPO_ROOT}/ora-local"
