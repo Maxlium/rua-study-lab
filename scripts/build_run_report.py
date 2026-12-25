@@ -544,7 +544,7 @@ def render_html(run_dir: Path, data: dict[str, Any]) -> str:
     <div class="insight-box">
       <strong>这次仿真已经把 ORA 的底层机制和瓶颈完全暴露出来了：</strong>
       <ul>
-        <li><strong>为什么前 192 秒花掉了整趟运行 58% 的时间？</strong> 因为 CPU 精简版没有装 <strong>SAM 3</strong> 和 <strong>Contact-GraspNet</strong>，大模型只能靠 <code>mark_point</code> 像盲人摸象一样手动点 56 次像素去反投影找抽屉把手（还撞了 14 次深度边缘报错）。</li>
+        <li><strong>为什么前 192 秒花掉了整趟运行 58% 的时间？</strong> 因为 <code>ora local</code> 绑定的是 <code>local_atomic_cpu_v1</code> 精简工具面（仅开放 9 个基础原子工具，并未挂载本机 4090 已装好的 <strong>SAM 3</strong> 和 <strong>Contact-GraspNet</strong>），大模型只能靠 <code>mark_point</code> 手动点 56 次像素去反投影找抽屉把手（还撞了 14 次深度边缘报错）。</li>
         <li><strong>我们刚在 4090 上装好的 GPU 感知服务正好直击痛点：</strong> 到了你的 UR7e + 三路 RealSense 实机上，直接调用已经通过自检的 <strong>SAM 3（文本直接分割目标）+ Contact-GraspNet（直接给 6-DoF 3D 抓取位姿）</strong>，可以把“反复打点探索”压缩到几秒内一步定位！</li>
         <li><strong>安全模式完全可复用到实机：</strong> 注意到模型每执行一次 <code>move_pose</code> 前都先调了 <code>preview_move</code>（18/18 零违规），接入 UR7e 时我们把“电子围栏检查 + 人工批准（<code>ora cell board</code>）”挂在同样的位置，就能保证实机零撞桌。</li>
       </ul>
