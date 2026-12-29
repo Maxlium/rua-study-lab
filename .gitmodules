@@ -1,6 +1,3 @@
-[submodule "ORA"]
-	path = ORA
-	url = https://github.com/fast-rua/ORA.git
 [submodule "Fast-RUA"]
 	path = Fast-RUA
 	url = https://github.com/roboterax/Fast-RUA.git
