@@ -28,10 +28,12 @@
 
 ---
 
-## 核心学习文档与可视化产物
+## 核心学习网页与可视化产物（零外部 CDN，可离线打开 / GitHub Pages 直出）
 
-- 🌟 **[RUA 学习成果交互式展示主页 (`docs/index.html`)](docs/index.html)** — 一站式浏览 ORA vs Fast-RUA 对比、4 阶段学习路线与实测图表
-- 📓 **[Fast-RUA 三大官方 SFT 数据集深度解剖 Notebook (`docs/fastrua_sft_datasets_analysis.ipynb`)](docs/fastrua_sft_datasets_analysis.ipynb)** — 已执行保存全部输出与彩色高亮（`Action` / `Action-Reasoning` / `VQA` 逐一剖析与对比）
+- ⚖️ **[ORA vs Fast-RUA 对比总览主页 (`docs/index.html`)](docs/index.html)** — 同任务实测擂台、范式差异、双 4090 科研策略与三页互链导航
+- 🚀 **[Fast-RUA 超详细全链路学习百科 (`docs/fast_rua_guide.html`)](docs/fast_rua_guide.html)** — 带左侧目录，完整沉淀 4 阶段全部流程图、概念扫盲、核心源码逐行注释、7 轮真实代码、`<think>` 机制与 Mini SFT / GRPO 实测
+- 🛠️ **[ORA 精简学习笔记 (`docs/ora_guide.html`)](docs/ora_guide.html)** — 扼要复盘 ORA 9 工具 vs 17 工具轻装仿真实验与 DeepSeek 长思考瓶颈
+- 📓 **[Fast-RUA 三大官方 SFT 数据集深度解剖 Notebook (`docs/fastrua_sft_datasets_analysis.ipynb`)](docs/fastrua_sft_datasets_analysis.ipynb)** — 已执行保存全部输出与大字版彩色高亮
 - 📊 **[ORA 9 工具 vs 17 工具 GPU LIBERO 对比报告 (`docs/libero_goal_0_gpu_comparison.html`)](docs/libero_goal_0_gpu_comparison.html)**
 - 🔍 **[ORA 9 工具单次运行可视化流程图 (`docs/libero_goal_0_visual_report.html`)](docs/libero_goal_0_visual_report.html)**
 - 🧭 **[ORA 整体代码架构图文指南 (`docs/ora_architecture_guide.html`)](docs/ora_architecture_guide.html)**
