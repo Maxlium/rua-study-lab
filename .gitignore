@@ -17,10 +17,11 @@ envs/
 venv/
 third_party/
 
-# Calibration captures / debug images / temporary dumps
+# Calibration captures / debug images / temporary dumps / large downloaded papers
 outputs/
 captures/
 *.log
+docs/*.pdf
 
 # Python / OS artifacts
 __pycache__/

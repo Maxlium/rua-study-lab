@@ -1,28 +1,69 @@
-# RUA_test (UR7e + AgileX Pika Gripper + 3x RealSense)
+# RUA Study Lab: ORA & Fast-RUA 仿真实战、算法拆解与学习笔记
 
-本仓库用于复现与部署主流 RUA（Robot-Use Agent，基于 `fast-rua/ORA`），覆盖**仿真验证**与 **UR7e + Pika Gripper 实机部署**。
+本仓库记录了在 **Linux + 双 RTX 4090（2×24 GB）** 工作站上，系统学习与实验两大主流开源 **RUA（Robot-Use Agent）** 框架——[**ORA (`fast-rua/ORA`)**](https://github.com/fast-rua/ORA) 与 [**Fast-RUA (`roboterax/Fast-RUA`, arXiv:2612.06021)**](https://github.com/roboterax/Fast-RUA)——的完整仿真复现实验、环境隔离方案、算法源码笔记与可视化成果。
 
-## 目录规范（全部自包含，不污染 `$HOME`）
+> **在线/本地成果展示首页**：直接用浏览器打开 [**`docs/index.html`**](docs/index.html)（已适配 GitHub Pages，零外部 CDN 依赖，可离线浏览与分享）。
 
-- `hardware/`：UR7e 铭牌照片、实物照、自制 UR7e↔Pika 转接法兰 CAD（OpenSCAD / STL / 切片配置）
-- `env.sh`：统一隔离环境变量（Key、缓存、输出、锁文件全部落在 `.local_state/`）
-- `run_ora.sh`：加载 `env.sh` 后调用 `ORA/scripts/ora`
-- `.local_state/`（已 `.gitignore`）：
-  - `config/ora/pi-auth.json`：本地保存的 API Key（权限 `0600`）
-  - `cache/`：`uv` / `pip` / `npm` / `huggingface` / `torch` / `triton` 缓存
-  - `outputs/`、`workspace/`：ORA 运行日志、视频、轨迹与评测封存
-  - `cell/`：实机锁文件、审批队列与告警状态
-- `ORA/`、`ora-local/`、`tools/`、`envs/`（均已 `.gitignore`）：第三方代码、CPU LIBERO 仿真环境、Node.js 22.20 与实机驱动虚拟环境
+---
 
-## 常用命令
+## 核心实验结果一览（同任务 `libero_goal/0`：`Open the middle layer of the drawer`）
 
+| 方案 | 模型与部署方式 | 是否成功 | 总耗时 | LLM 轮数 | 仿真步数 | 报错次数 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **ORA 9-Tool (CPU)** | 云端 DeepSeek API（纯视觉像素点选） | ✅ | 331.3 s | 64 轮 | 1,297 步 | 14 次 |
+| **ORA 17-Tool (GPU)** | 云端 DeepSeek API + 本地 SAM 3 + cuRobo V2 | ✅ | 330.5 s | 26 轮 | 183 步 | 0 次 |
+| **Fast-RUA-4B-SFT** | **本地单卡 RTX 4090（vLLM 关思考）+ SAM 3** | ✅ | **27.2 s（快 12×）** | **7 轮** | **157 步** | **0 次** |
+
+---
+
+## 分支结构说明（清晰隔离，按需切换）
+
+| 分支 | 定位与包含内容 |
+| :--- | :--- |
+| **`main`** *(默认总览)* | 完整汇总仓库：包含展示主页 `docs/index.html`、ORA 与 Fast-RUA 全部文档/脚本与硬件资产 |
+| **`ora`** | 专注 **ORA** 仿真学习分支：环境隔离（`env.sh` / `run_ora.sh`）、轻量 GPU LIBERO+cuRobo V2 安装脚本、9 工具 vs 17 工具对比报告与 ORA 架构指南 |
+| **`fastRUA`** | 专注 **Fast-RUA** 全链路算法学习分支：完全独立隔离环境（`env_fastrua.sh`）、本地 4B 推理评估、三大官方 SFT 数据集彩色分析 Notebook、Mini SFT 与 Mini GRPO 实验脚本 |
+
+> **环境 100% 物理隔离原则**：ORA 所有缓存/环境/密钥严格落在 `.local_state/`，Fast-RUA 严格落在 `.fast_rua_state/`，均已 `.gitignore`，绝不互相污染，也不污染 `$HOME`。
+
+---
+
+## 核心学习文档与可视化产物
+
+- 🌟 **[RUA 学习成果交互式展示主页 (`docs/index.html`)](docs/index.html)** — 一站式浏览 ORA vs Fast-RUA 对比、4 阶段学习路线与实测图表
+- 📓 **[Fast-RUA 三大官方 SFT 数据集深度解剖 Notebook (`docs/fastrua_sft_datasets_analysis.ipynb`)](docs/fastrua_sft_datasets_analysis.ipynb)** — 已执行保存全部输出与彩色高亮（`Action` / `Action-Reasoning` / `VQA` 逐一剖析与对比）
+- 📊 **[ORA 9 工具 vs 17 工具 GPU LIBERO 对比报告 (`docs/libero_goal_0_gpu_comparison.html`)](docs/libero_goal_0_gpu_comparison.html)**
+- 🔍 **[ORA 9 工具单次运行可视化流程图 (`docs/libero_goal_0_visual_report.html`)](docs/libero_goal_0_visual_report.html)**
+- 🧭 **[ORA 整体代码架构图文指南 (`docs/ora_architecture_guide.html`)](docs/ora_architecture_guide.html)**
+
+---
+
+## 快速复用命令（本地复现实验）
+
+### Fast-RUA（完全独立于 ORA）
 ```bash
-# 配置 DeepSeek API Key（保存到 .local_state/config/ora/pi-auth.json，不入 Git）
-./run_ora.sh providers key DEEPSEEK_LOW_API_KEY
+# 1. 在 .fast_rua_state/ 内安装隔离推理环境并下载 Fast-RUA-4B-SFT
+bash scripts/setup_fastrua_infer.sh
 
-# 检查本地仿真环境
+# 2. 双 4090 一键评测 LIBERO（GPU 1 跑 vLLM，GPU 0 跑 SAM 3 + EGL，跑完自动释放显存）
+TASK=libero_goal_t0 SEED=0 bash run_fastrua_eval.sh
+
+# 3. 终端友好查看 local_gateway 录下的任意一轮请求/响应 JSON
+.fast_rua_state/envs/harness/bin/python scripts/inspect_gateway_record.py --no-system 00000
+
+# 4. 单卡 4090 极速体验 5 步 Concise SFT / 1 步 Online GRPO 策略梯度更新
+CUDA_VISIBLE_DEVICES=1 .fast_rua_state/envs/server/bin/python scripts/demo_mini_sft_4b.py
+bash scripts/run_mini_grpo_rollout.sh && \
+CUDA_VISIBLE_DEVICES=1 .fast_rua_state/envs/server/bin/python scripts/demo_mini_grpo_4b.py
+```
+
+### ORA（仿真分析）
+```bash
 ./run_ora.sh doctor --env local
-
-# 运行 CPU LIBERO 仿真任务（零显存占用）
 ./run_ora.sh local --confirm-launch
 ```
+
+---
+
+## 硬件预留（后续实机阶段）
+`hardware/` 目录预留了 UR7e 铭牌照片、AgileX Pika 夹爪实物照及自制 3D 打印转接法兰（OpenSCAD / STL / 切片参数），后续进入实机阶段可直接衔接。

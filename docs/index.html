@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUA 学习与仿真实战手册 — ORA vs Fast-RUA (2× RTX 4090)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff; font-size: 12px; padding: 2px 9px; border-radius: 999px; font-weight: 700;
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14.5px; font-weight: 600; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--blue); text-decoration: none; }
+
+    /* Layout */
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #134e4a 100%);
+      color: #f8fafc;
+      border-radius: 20px;
+      padding: 42px 38px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+      margin-bottom: 32px;
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(56, 189, 248, 0.18); color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 4px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; margin-bottom: 14px;
+    }
+    .hero h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.3; letter-spacing: -0.01em; }
+    .hero p { margin: 0 0 24px; color: #cbd5e1; max-width: 860px; font-size: 16.5px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .stat-label { font-size: 13px; color: #94a3b8; }
+    .stat-value { font-size: 26px; font-weight: 800; color: #ffffff; margin: 2px 0; }
+    .stat-sub { font-size: 13px; color: #99f6e4; }
+
+    /* Sections */
+    section { margin-top: 42px; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .sec-head h2 { margin: 0; font-size: 24px; color: var(--text); }
+    .sec-sub { font-size: 14.5px; color: var(--muted); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 19px; color: var(--text); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { padding: 11px 14px; border: 1px solid #e2e8f0; text-align: left; }
+    th { background: var(--surface-alt); font-weight: 700; color: #1e293b; }
+    tr.highlight-row td { background: var(--green-soft); font-weight: 600; color: #14532d; }
+
+    /* Bar chart */
+    .bar-row { margin: 12px 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; gap: 12px; }
+    .bar-track { height: 22px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; display: flex; align-items: center; padding-left: 10px; color: #fff; font-size: 12.5px; font-weight: 700; }
+
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      padding: 10px 18px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Code & Diagrams */
+    pre {
+      background: #0f172a; color: #e2e8f0;
+      padding: 16px 18px; border-radius: 10px; overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 14px; line-height: 1.6; margin: 12px 0;
+    }
+    code.inline {
+      background: #e2e8f0; color: #0f172a; padding: 2px 6px; border-radius: 5px;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px;
+    }
+    .callout {
+      padding: 14px 18px; border-radius: 10px; margin: 14px 0; font-size: 15.5px;
+    }
+    .callout.blue { background: var(--blue-soft); border-left: 4px solid var(--blue); color: #1e3a8a; }
+    .callout.green { background: var(--green-soft); border-left: 4px solid var(--green); color: #14532d; }
+    .callout.amber { background: var(--amber-soft); border-left: 4px solid var(--amber); color: #78350f; }
+    .callout.purple { background: var(--purple-soft); border-left: 4px solid var(--purple); color: #4c1d95; }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+    /* Resource Link Cards */
+    .link-card {
+      display: block; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+      color: var(--text);
+    }
+    .link-card:hover {
+      transform: translateY(-2px); border-color: var(--blue);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12); text-decoration: none;
+    }
+    .link-badge {
+      display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px;
+      border-radius: 6px; margin-bottom: 8px;
+    }
+    .b-ora { background: #dbeafe; color: #1e40af; }
+    .b-fast { background: #ccfbf1; color: #0f766e; }
+    .b-nb { background: #fef3c7; color: #92400e; }
+    .link-card h4 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
+    .link-card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+    /* Branch badges */
+    .branch-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: monospace; font-size: 14px; font-weight: 700;
+      padding: 4px 10px; border-radius: 8px; background: #e2e8f0; color: #0f172a;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      🤖 RUA Study Lab <span class="brand-badge">ORA × Fast-RUA</span>
+    </div>
+    <div class="nav-links">
+      <a href="#compare">同任务实测对比</a>
+      <a href="#stages">Fast-RUA 四阶段拆解</a>
+      <a href="#artifacts">深度文档与 Notebook</a>
+      <a href="#research">科研空间与算力建议</a>
+      <a href="#branches">仓库分支与 AI 学习法</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-tag">具身智能 Robot-Use Agent · 仿真部署 · 源码精读 · 4B 本地全链路实验</div>
+    <h1>从 ORA 到 Fast-RUA：双 RTX 4090 上的 RUA 全链路深度实战笔记</h1>
+    <p>
+      本学习项目在 Ubuntu 24.04 + 2× RTX 4090（48 GB）工作站上，采用 100% 物理隔离环境分别跑通了
+      <strong>ORA（工程化工具调用 RUA）</strong> 与 <strong>Fast-RUA（3D Python 沙盒 + Concise SFT + Online GRPO RL）</strong>
+      的仿真全流程，不仅完成了同任务硬核实测，还亲手跑通了 4B 本地部署、三大官方 SFT 数据集解剖、5 步 Mini SFT 与 1 步真实 Online GRPO 策略梯度更新。
+    </p>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-label">同任务总耗时加速</div>
+        <div class="stat-value">12.1× 提速</div>
+        <div class="stat-sub">330.5 s (ORA+DeepSeek) → 27.2 s (Fast-RUA-4B)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">LLM 交互轮数压缩</div>
+        <div class="stat-value">64 轮 → 7 轮</div>
+        <div class="stat-sub">单工具持久化 Python REPL 融合批量操作</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">本地 4B 单轮推理延迟</div>
+        <div class="stat-value">0.63 s 最快</div>
+        <div class="stat-sub">均速 1.29 s/轮 · 0 思考 token · 单卡 4090</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">完整闭环验证</div>
+        <div class="stat-value">4 大阶段全通</div>
+        <div class="stat-sub">3D感知 → 本地推理 → Mini SFT → Mini GRPO</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: ORA vs Fast-RUA -->
+  <section id="compare">
+    <div class="sec-head">
+      <h2>一、同任务硬核擂台：ORA vs Fast-RUA（LIBERO `libero_goal/0`）</h2>
+      <div class="sec-sub">任务指令：<em>Open the middle layer of the drawer（打开柜子中间层抽屉）</em></div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>评测指标</th>
+              <th>ORA 9-Tool（CPU）<br/><small>云端 DeepSeek API</small></th>
+              <th>ORA 17-Tool（GPU）<br/><small>DeepSeek + SAM 3 + cuRobo V2</small></th>
+              <th>Fast-RUA-4B-SFT（本地 4090）<br/><small>vLLM 非思考 + SAM 3 + Python 沙盒</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>任务是否成功</td>
+              <td>✅ 成功</td>
+              <td>✅ 成功</td>
+              <td style="background:#f0fdf4;font-weight:700;color:#14532d;">✅ 一次成功</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>整条 Episode 总耗时</td>
+              <td>331.3 s</td>
+              <td>330.5 s</td>
+              <td>27.2 s（快 12.1 倍！）</td>
+            </tr>
+            <tr>
+              <td>LLM 总推理耗时</td>
+              <td>~300+ s</td>
+              <td>~315 s（首轮单轮 67 s）</td>
+              <td style="background:#f0fdf4;font-weight:700;color:#14532d;">9.06 s（均值 1.29 s / 最快 0.63 s）</td>
+            </tr>
+            <tr>
+              <td>LLM 交互轮数</td>
+              <td>64 轮（109 次工具调用）</td>
+              <td>26 轮（25 次工具调用）</td>
+              <td style="background:#f0fdf4;font-weight:700;color:#14532d;">7 轮（单工具多步融合）</td>
+            </tr>
+            <tr>
+              <td>输出 Token / 思考 Token</td>
+              <td>数万 tokens（含长思维链）</td>
+              <td>16,384+（首轮打满思考上限）</td>
+              <td style="background:#f0fdf4;font-weight:700;color:#14532d;">710 tokens（思考 token = 0）</td>
+            </tr>
+            <tr>
+              <td>仿真步数 / 工具报错</td>
+              <td>1,297 步 / 14 次深度报错</td>
+              <td>183 步 / 0 次报错</td>
+              <td style="background:#f0fdf4;font-weight:700;color:#14532d;">157 步 / 0 次报错</td>
+            </tr>
+            <tr>
+              <td>核心范式定位</td>
+              <td>多 JSON 工具调用 + 人工像素试探</td>
+              <td>工程化多工具感知与避障规划平台</td>
+              <td style="background:#f0fdf4;font-weight:700;color:#14532d;">算法驱动：3D Python 沙盒 + SFT + Online RL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:22px;">⏱️ 整条任务耗时可视化对比</h3>
+      <div class="bar-row">
+        <div class="bar-meta"><span>ORA 9-Tool (CPU + DeepSeek API)</span><strong>331.3 s</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:100%;background:#64748b;">331.3 s (64 turns)</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span>ORA 17-Tool (GPU SAM3 + cuRobo V2 + DeepSeek)</span><strong>330.5 s</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:99.7%;background:#2563eb;">330.5 s (26 turns · Turn#1 思考 67s)</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span><strong>Fast-RUA-4B-SFT (本地单卡 RTX 4090, 关思考)</strong></span><strong style="color:#16a34a;">27.2 s</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:8.2%;min-width:92px;background:#16a34a;">27.2 s (7 turns)</div></div>
+      </div>
+
+      <div class="callout green">
+        <strong>核心算法洞察（为什么 4B 小模型能跑赢数百 B 云端推理模型？）：</strong><br/>
+        ① <strong>单工具代码融合</strong>：Fast-RUA 让模型在一个持久化 Python 沙盒里写 <code class="inline">for</code> 循环批量 <code class="inline">to_world</code>、批量 <code class="inline">dry_run=True</code> 轨迹预检、写 <code class="inline">if g.holding:</code> 条件分支，把 26 轮压缩成 7 轮；<br/>
+        ② <strong>Concise SFT 蒸馏掉万字草稿</strong>：通过空思考框 <code class="inline">&lt;think&gt;\n\n&lt;/think&gt;\n\n</code> 实现 0 思考秒写代码，配合 vLLM Prefix Caching，单轮最快仅 0.63 秒！
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 4-STAGE INTERACTIVE WALKTHROUGH -->
+  <section id="stages">
+    <div class="sec-head">
+      <h2>二、Fast-RUA 四阶段全链路学习拆解（点击切换各阶段）</h2>
+      <div class="sec-sub">从感知沙盒、本地推理、SFT 训练到在线 GRPO 强化学习，全部经本地双 4090 实跑验证</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab1', this)">阶段 1：3D 感知与安全沙盒</button>
+      <button class="tab-btn" onclick="openTab('tab2', this)">阶段 2：本地 4B 推理与 7 轮代码</button>
+      <button class="tab-btn" onclick="openTab('tab3', this)">阶段 3：Concise SFT 与 3 数据集</button>
+      <button class="tab-btn" onclick="openTab('tab4', this)">阶段 4：Online GRPO 强化学习</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="tab1" class="tab-panel active">
+      <div class="card">
+        <h3>1. 星型双向进程架构（为什么 `Kernel 沙盒` 不能直接连 SAM 3 与仿真器？）</h3>
+<pre>                         ┌──────────────────────────────────┐
+                         │   GPU 1: vLLM 推理引擎 (:18080)  │
+                         │   托管 Fast-RUA-4B-SFT (8.6 GB)  │
+                         └────────────────▲─────────────────┘
+                                          │ ① HTTP 双向 (图文 prompt ↔ Python 代码)
+                         ┌────────────────▼─────────────────┐
+                         │  local_gateway.py (:48710)       │
+                         │  强制关思考 + 覆盖超参 + 毫秒录包 │
+                         └────────────────▲─────────────────┘
+                                          │ HTTP 双向
+                                          ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                       rua_harness 主进程 (总控管家)                     │
+│  • Episode._loop(): 管多轮对话历史、图片滑动窗口 (images_max=20)         │
+│  • RobotHost:       真正持有相机、SAM 3 客户端、机械臂底层控制权         │
+└───▲─────────────────────────────▲─────────────────────────────────▲────┘
+    │ ② SocketPair 双向管道        │ ③ HTTP 双向                     │ ④ 进程管道 双向
+    ▼                             ▼                                 ▼
+┌───────────────────────┐ ┌─────────────────────┐ ┌───────────────────────────┐
+│ Kernel 沙盒子进程      │ │ GPU 0: SAM 3 (:18300)│ │ GPU 0: LIBERO 仿真进程    │
+│ • landlock+seccomp上锁│ │ • 文本/点 -> 2D掩码  │ │ • MuJoCo 20Hz OSC_POSE   │
+│ • 记住跨轮变量 (h, g)  │ │ • ~0.17s/次         │ │ • EGL 无头渲染 RGB+Depth  │
+│ • robot 是 Proxy 替身  │ └─────────────────────┘ └───────────────────────────┘
+└───────────────────────┘</pre>
+        <div class="grid-2">
+          <div class="callout blue">
+            <strong>3D 感知抗噪三板斧（<code class="inline">vision/rgbd.py</code>）</strong><br/>
+            SAM 3 拿到 2D 掩码后，先扣掉机械臂自身像素 → <strong>3×3 腐蚀</strong>去掉前景/背景混合边缘 → <strong>MAD 中位数绝对偏差滤波</strong>剔除背景深度飞点 → 针孔相机反投影出干净 3D 点云，12 ms 算出中心坐标、尺寸与推荐抓取角 <code class="inline">grip_yaw</code>。
+          </div>
+          <div class="callout purple">
+            <strong>安全机械臂控制与肘部奇异点保护（<code class="inline">benches/arm.py</code>）</strong><br/>
+            20 Hz 梯形速度规划 + 前馈/阻尼补偿，并提供 <strong><code class="inline">dry_run=True</code> 几何预检</strong>：只要目标点会让肘关节距伸直 &lt;30°，不消耗任何仿真步数直接拒绝，防止机械臂伸直卡死！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="tab2" class="tab-panel">
+      <div class="card">
+        <h3>2. 本地 4B 推理逐轮延迟曲线（vLLM Prefix Caching 威力实测）</h3>
+        <p style="color:var(--muted);margin-top:0;">虽然随着图片从 2 张涨到 8 张，Prompt 长度从 8,650 涨到 13,536 tokens，但历史前缀全部命中 GPU 1 显存里的 KV Cache，越往后反而越快（后 3 轮均 &lt; 0.9 秒）：</p>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 0 (8,650 prompt → 55 tok) · 建图 + SAM 3 找 3 个把手</span><strong>1.485 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:67%;background:#2563eb;">1.49 s</div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 1 (9,319 prompt → 156 tok) · 3D 测量 + 3 倍放大复核 + 批量 to_world</span><strong>1.667 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:75%;background:#2563eb;">1.67 s</div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 2 (10,260 prompt → 197 tok) · 3 次 dry_run 拦下肘部奇异点 + 预抓取</span><strong>2.209 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#7c3aed;">2.21 s</div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 3 (11,308 prompt → 131 tok) · 复用持久变量 h + 腕部相机精对齐</span><strong>1.494 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:68%;background:#2563eb;">1.49 s</div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 4 (12,217 prompt → 72 tok) · 闭合夹爪 + <code>if g.holding:</code> 闭环后拉</span><strong>0.891 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:40%;background:#16a34a;">0.89 s (亚秒!)</div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 5 (13,032 prompt → 52 tok) · 平滑再拉 5.5 cm</span><strong>0.688 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:31%;background:#16a34a;">0.69 s (亚秒!)</div></div></div>
+        <div class="bar-row"><div class="bar-meta"><span>Turn 6 (13,536 prompt → 47 tok) · 最后一拉 5.5 cm → SUCCESS!</span><strong>0.625 s</strong></div><div class="bar-track"><div class="bar-fill" style="width:28%;background:#16a34a;">0.63 s (亚秒!)</div></div></div>
+
+        <h3 style="margin-top:20px;">精彩代码片段回放（Turn 2 预检 + Turn 4 条件分支）</h3>
+<pre># Turn 2: 一次代码批量预检 3 个位姿，成功拦下 y=0.065 的肘部伸直奇异点 (27° < 30°)！
+print(robot.goto((0.698,-0.035,0.107), pitch=0, yaw=-90, roll=-90, dry_run=True))  # reachable
+print(robot.goto((0.698,-0.133,0.107), pitch=0, yaw=-90, roll=-90, dry_run=True))  # reachable
+print(robot.goto((0.698, 0.065,0.107), pitch=0, yaw=-90, roll=-90, dry_run=True))  # NOT reachable!
+print(robot.goto((0.698,-0.035,0.107), pitch=0, yaw=-90, roll=-90, grip='open'))
+
+# Turn 4: 仅 0.89 秒写出带触觉确认的闭环微程序！
+g = robot.gripper('close'); print(g)      # Grip: closed on something ~1.7 cm wide (holding)
+if g.holding:
+    print(robot.goto(by=(0, 0.05, 0)))    # 确认夹住后立刻平稳拉出 5 cm</pre>
+      </div>
+    </div>
+
+    <!-- TAB 3 -->
+    <div id="tab3" class="tab-panel">
+      <div class="card">
+        <h3>3. Concise SFT 核心算法与三大官方开源数据集剖析</h3>
+        <div class="grid-3">
+          <div class="callout blue" style="margin:0;">
+            <strong>① Fast-RUA-SFT-Action</strong><br/>
+            33,932 训练决策（4 大仿真）<br/>
+            <code class="inline">enable_thinking=False</code><br/>
+            95% <code class="inline">content=""</code>，纯代码极限低延迟（监督仅 ~1% token）。
+          </div>
+          <div class="callout green" style="margin:0;">
+            <strong>② Action-Reasoning（追加版）</strong><br/>
+            25,860 训练决策（4 大仿真）<br/>
+            同样关 <code class="inline">&lt;think&gt;</code>，但 55.6% 轮次先写 1–5 句简短观察计划再吐代码，稳复杂纠偏。
+          </div>
+          <div class="callout amber" style="margin:0;">
+            <strong>③ Fast-RUA-SFT-VQA</strong><br/>
+            100,722 条通用看图问答（9 子集）<br/>
+            <code class="inline">enable_thinking=True</code>（开思考）<br/>
+            与 Action <strong>50:50 联合训练</strong>，防止微调后遗忘通用视觉能力！
+          </div>
+        </div>
+
+        <h3 style="margin-top:20px;">🔑 4 个必懂的 SFT 关键机制</h3>
+        <ul>
+          <li><strong>`<think>` 双模式对齐</strong>：推理与 Action SFT 均在末尾强行拼出空思考框 <code class="inline">&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>（标 <code class="inline">-100</code>），教模型直接出代码；VQA 样本末尾只开 <code class="inline">&lt;think&gt;\n</code>，对完整思考链+答案算 Loss，一套权重实现双模式无冲突切换。</li>
+          <li><strong>选择性 `lm_head`（<code class="inline">logits_to_keep=positions</code>）</strong>：13,399 个 token 里仅 47 个非 <code class="inline">-100</code>，只对这 47 位算 24.8 万词表 logits，单张量显存从 <strong>13.3 GB → 46 MB（省 290 倍）</strong>！</li>
+          <li><strong>分源独立归一化（<code class="inline">0.5 × Action + 0.5 × VQA</code>）</strong>：VQA 答案长度是 Action 的 10–20 倍，必须分开除以各自监督 token 总数再 0.5/0.5 加权，防止 Action 梯度被淹没。</li>
+          <li><strong>冻结视觉编码器</strong>：SFT 阶段冻结 0.33B ViT（<code class="inline">model.model.visual.requires_grad_(False)</code>），保住 Sim-to-Real 视觉泛化。</li>
+        </ul>
+
+        <h3>单卡 RTX 4090 实跑 5 步 Mini SFT 真实记录（峰值显存 21.83 GiB）</h3>
+<pre>Step 1/5 | rows=[0, 1] | sup_tokens=211 | loss=0.1433 | grad_norm=2.156 | peak_vram=17.12 GiB
+Step 2/5 | rows=[2, 3] | sup_tokens=328 | loss=0.0862 | grad_norm=1.812 | peak_vram=20.37 GiB
+Step 3/5 | rows=[4, 5] | sup_tokens=124 | loss=0.0335 | grad_norm=1.953 | peak_vram=21.70 GiB
+Step 4/5 | rows=[6, 0] | sup_tokens=102 | loss=0.0078 | grad_norm=0.730 | peak_vram=21.83 GiB
+Step 5/5 | rows=[1, 2] | sup_tokens=353 | loss=0.0162 | grad_norm=0.828 | peak_vram=21.83 GiB</pre>
+        <p style="margin-bottom:0;">👉 想逐 token 彩色放大查看 3 个官方数据集的真实输入张量与边界？请打开 <a href="fastrua_sft_datasets_analysis.ipynb"><strong>docs/fastrua_sft_datasets_analysis.ipynb</strong></a>！</p>
+      </div>
+    </div>
+
+    <!-- TAB 4 -->
+    <div id="tab4" class="tab-panel">
+      <div class="card">
+        <h3>4. 在线仿真 GRPO 强化学习（论文 Section 3.3 精华 + 双 4090 实测）</h3>
+        <div class="callout purple">
+          <strong>一句话看透 SFT Loss 与 Fast-RUA RL Loss 的同源关系：</strong><br/>
+          • <strong>SFT Loss</strong>：<code class="inline">mean( (+1) × CE_token )</code> —— 无条件拉高老师动作的概率；<br/>
+          • <strong>RL Loss</strong>：<code class="inline">mean( A_i × CE_token )</code>（仅对 <code class="inline">response_mask == 1</code> 的模型动作 token）—— 成功轨迹 <code class="inline">A_i &gt; 0</code> 拉高概率，失败轨迹 <code class="inline">A_i &lt; 0</code> 反向压低概率！<br/>
+          • <strong>RL 数据集</strong>：不是静态图文，只是 14 行 JSON（LIBERO 4 套件 × 10 任务 × 50 初始状态 = <strong>2,000 道仿真考题</strong>），全参数（含 FP32 视觉编码器）以 <code class="inline">lr=1e-6</code> 仅更新 <strong>30 步</strong>（省 30× 算力），就把未见基准 RoboLab-120 从 42.1% 推到 50.8%！
+        </div>
+
+        <h3>双 4090 实测：长程双罐头任务 `libero_10_t0` 4 路采样 + 1 步 GRPO 更新战报</h3>
+        <p style="color:var(--muted);margin-top:0;">任务：<em>put both the alphabet soup and the tomato sauce in the basket</em>（同初始状态 <code class="inline">T=1.0, top_p=1.0</code> 采样 4 条，刚好 2 胜 2 负 <code class="inline">A = [-1, +1, -1, +1]</code>；1 步策略梯度更新后峰值显存 20.29 GiB）：</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>轨迹</th>
+                <th>终局奖励 r</th>
+                <th>轮数 / 耗时</th>
+                <th>Policy Token (mask=1)</th>
+                <th>GRPO 优势 A</th>
+                <th>更新前 mean_logp</th>
+                <th>更新后 mean_logp</th>
+                <th>概率变化方向</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Traj 0</strong></td>
+                <td style="color:#dc2626;font-weight:700;">0 (FAIL)</td>
+                <td>25 轮 / 55.7 s</td>
+                <td>1,603 (12.2%)</td>
+                <td style="color:#dc2626;font-weight:700;">-1.000</td>
+                <td>-0.3571</td>
+                <td>-0.3708</td>
+                <td style="background:#fef2f2;color:#b91c1c;font-weight:700;">Δ = -0.0137 📉 下降</td>
+              </tr>
+              <tr>
+                <td><strong>Traj 1</strong></td>
+                <td style="color:#16a34a;font-weight:700;">1 (SUCCESS)</td>
+                <td>11 轮 / 26.5 s</td>
+                <td>1,130 (9.4%)</td>
+                <td style="color:#16a34a;font-weight:700;">+1.000</td>
+                <td>-0.2319</td>
+                <td>-0.2227</td>
+                <td style="background:#f0fdf4;color:#15803d;font-weight:700;">Δ = +0.0092 📈 上升</td>
+              </tr>
+              <tr>
+                <td><strong>Traj 2</strong></td>
+                <td style="color:#dc2626;font-weight:700;">0 (FAIL)</td>
+                <td>22 轮 / 44.5 s</td>
+                <td>1,193 (8.9%)</td>
+                <td style="color:#dc2626;font-weight:700;">-1.000</td>
+                <td>-0.2422</td>
+                <td>-0.2571</td>
+                <td style="background:#fef2f2;color:#b91c1c;font-weight:700;">Δ = -0.0149 📉 下降</td>
+              </tr>
+              <tr>
+                <td><strong>Traj 3</strong></td>
+                <td style="color:#16a34a;font-weight:700;">1 (SUCCESS)</td>
+                <td>11 轮 / 26.6 s</td>
+                <td>1,123 (9.0%)</td>
+                <td style="color:#16a34a;font-weight:700;">+1.000</td>
+                <td>-0.2819</td>
+                <td>-0.2729</td>
+                <td style="background:#f0fdf4;color:#15803d;font-weight:700;">Δ = +0.0090 📈 上升</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: ARTIFACTS & REPORTS -->
+  <section id="artifacts">
+    <div class="sec-head">
+      <h2>三、深度专题报告与可交互学习产物库</h2>
+      <div class="sec-sub">点击下方卡片即可直接打开每份深度分析报告（均已离线保存全部数据与可视化图表）</div>
+    </div>
+
+    <div class="grid-2">
+      <a class="link-card" href="fastrua_sft_datasets_analysis.ipynb">
+        <span class="link-badge b-nb">Fast-RUA · 已执行大字版 Notebook</span>
+        <h4>📓 三大官方 SFT 数据集彩色解剖手册</h4>
+        <p>分别剖析 Action / Action-Reasoning / VQA 的原始 JSONL、<code>apply_chat_template</code> 边界、喂入模型的 6 个 PyTorch 张量与逐 Token <code>-100</code> 放大镜，最后给出全景对比。</p>
+      </a>
+      <a class="link-card" href="libero_goal_0_gpu_comparison.html">
+        <span class="link-badge b-ora">ORA · HTML 交互对比报告</span>
+        <h4>📊 ORA 9 工具 (CPU) vs 17 工具 (GPU) 对比分析</h4>
+        <p>同一任务下对比纯像素点选 vs SAM 3 + Contact-GraspNet + cuRobo V2，含 SAM 3 掩码叠加图、每轮耗时与 DeepSeek 16K 思维链瓶颈分析。</p>
+      </a>
+      <a class="link-card" href="ora_architecture_guide.html">
+        <span class="link-badge b-ora">ORA · 代码架构图解</span>
+        <h4>🧭 ORA 整体代码架构图文指南</h4>
+        <p>从源码视角拆解 ORA 的工具注册表、Host 配置、感知微服务与仿真执行链路，梳理核心工程概念。</p>
+      </a>
+      <a class="link-card" href="libero_goal_0_visual_report.html">
+        <span class="link-badge b-ora">ORA · 轨迹流程图报告</span>
+        <h4>🔍 ORA 9 工具单次运行可视化复盘</h4>
+        <p>完整追踪 64 轮对话、109 次工具调用与 14 次深度断层报错的来龙去脉，直观理解 3D 感知工具为何不可或缺。</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- SECTION 4: RESEARCH ROADMAP & 2x4090 ADVICE -->
+  <section id="research">
+    <div class="sec-head">
+      <h2>四、面向发论文的科研空间与双 4090 务实策略</h2>
+      <div class="sec-sub">不拼大厂千卡算力，用 2× RTX 4090 切中真正高价值的算法创新点</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🎯 值得切入的 4 大前沿研究空间</h3>
+        <ol style="padding-left:20px;margin:0;">
+          <li style="margin-bottom:10px;"><strong>按轮次自适应思考（Per-Turn Adaptive Reasoning）</strong>：论文 Section 5 首推未来工作——日常动作 0 思考秒写代码，卡壳/遮挡/纠错轮次动态触发短思考。</li>
+          <li style="margin-bottom:10px;"><strong>长程精细信用分配（Step-level Credit Assignment）</strong>：打破终局单一 0/1 奖励把前 15 轮正确操作“连坐扣分”的瓶颈，引入过程进度/物理 Critic。</li>
+          <li style="margin-bottom:10px;"><strong>多仿真跨形态在线 RL</strong>：突破 Fast-RUA 仅在 LIBERO 单臂练 RL 的局限，探索双臂/移动底盘与异构仿真器异步 RL 调度。</li>
+          <li><strong>高层 RUA + 底层 VLA 融合 &amp; 主动视觉</strong>：把高频精细力控/柔性操作 VLA 封装为沙盒技能工具，弥补纯刚体 <code>goto</code> 与深度噪声短板。</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3>🖥️ 双 RTX 4090（48 GB）科研打法建议</h3>
+        <div class="callout amber" style="margin-top:0;">
+          <strong>不建议</strong>从头复现论文 27B 全参 SFT + 650 GPU-hours RL——既跑不动，纯复现数字也没有论文创新增量。
+        </div>
+        <div class="callout green" style="margin-bottom:0;">
+          <strong>强烈建议（小算力高效发论文打法）</strong>：<br/>
+          1. 直接复用开源的 <strong>Fast-RUA-4B-SFT / 9B-SFT</strong> 为基座；<br/>
+          2. 在本地双 4090 上聚焦<strong>推理侧创新</strong>（自适应思考、主动多视角验证、失败记忆/Skill 复用、RUA+VLA 协同）或 <strong>4B + LoRA 轻量 GRPO/SFT 对比消融</strong>；<br/>
+          3. 在 LIBERO / LIBERO-PRO 上低成本验证出清晰提升后，冲顶会最终主表时再短期租卡按同一套代码放大到 9B / 27B！
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: REPO BRANCHES & AI LEARNING WORKFLOW -->
+  <section id="branches">
+    <div class="sec-head">
+      <h2>五、仓库分支结构与 AI 辅助学习方法论</h2>
+      <div class="sec-sub">面向 GitHub 开源分享与长期复盘沉淀</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🌿 Git 分支规划（环境与代码完全解耦）</h3>
+        <p><span class="branch-pill">main</span> 总览与展示主页分支：包含 <code>docs/index.html</code>、全部 ORA + Fast-RUA 脚本、报告与硬件资料。</p>
+        <p><span class="branch-pill">ora</span> ORA 专题学习分支：精简保留 <code>env.sh</code>、<code>run_ora.sh</code>、轻量 GPU LIBERO+cuRobo 安装与 ORA 对比报告。</p>
+        <p style="margin-bottom:0;"><span class="branch-pill">fastRUA</span> Fast-RUA 专题学习分支：精简保留 <code>env_fastrua.sh</code>、本地 4B 推理、SFT 数据集 Notebook、Mini SFT 与 Mini GRPO 脚本。</p>
+      </div>
+
+      <div class="card">
+        <h3>✨ AI 辅助啃前沿具身智能项目的 5 步心法</h3>
+        <ol style="padding-left:20px;margin:0;">
+          <li><strong>先立规矩再动手</strong>：目录隔离 + 零 <code>$HOME</code> 污染 + 双框架独立环境，避免踩烂机器。</li>
+          <li><strong>跑通最小闭环</strong>：不看万行源码，先在 4090 上跑通 1 条 LIBERO 轨迹获得体感。</li>
+          <li><strong>抓包看真数据</strong>：打印 <code>request.json</code>、<code>cells.jsonl</code> 与喂进模型的 6 个真实张量，把黑盒变透明。</li>
+          <li><strong>论文与源码双向印证</strong>：用论文抓大纲，用源码核实细节（如 RL 不冻 ViT、<code>top_p=1.0</code> 原因）。</li>
+          <li><strong>用极小实验验证算法</strong>：5 步 Mini SFT + 1 步 Mini GRPO，几分钟亲眼看见 Loss 与 Log-Prob 按公式变化！</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    RUA Study Lab · Built with 2× RTX 4090 &amp; AI-Assisted Deep Learning Workflow · 2026
+  </footer>
+
+</div>
+
+<script>
+  function openTab(panelId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
