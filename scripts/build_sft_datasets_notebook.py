@@ -138,12 +138,12 @@ special_info = {
 # ---- 通用彩色 HTML 渲染辅助函数（不依赖额外库，浅色/深色主题均清晰可读） ----
 BASE_BOX = (
     "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;"
-    "background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin:8px 0;"
-    "line-height:1.55;font-size:13.5px;"
+    "background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;padding:18px 20px;margin:12px 0;"
+    "line-height:1.75;font-size:16.5px;"
 )
 CODE_PRE = (
-    "font-family:'JetBrains Mono','Fira Code',Consolas,monospace;font-size:12.2px;white-space:pre-wrap;"
-    "word-break:break-word;margin:6px 0;padding:10px 12px;border-radius:8px;line-height:1.5;"
+    "font-family:'JetBrains Mono','Fira Code',Consolas,monospace;font-size:15px;white-space:pre-wrap;"
+    "word-break:break-word;margin:8px 0;padding:14px 16px;border-radius:8px;line-height:1.65;"
 )
 
 def esc(s: str) -> str:
@@ -192,12 +192,12 @@ def img_to_data_uri(path: Path, max_w: int = 260) -> tuple[str, tuple[int, int]]
 def render_gallery(img_paths: list[Path], title: str) -> str:
     cards = []
     for p in img_paths:
-        uri, (w, h) = img_to_data_uri(p, max_w=230)
+        uri, (w, h) = img_to_data_uri(p, max_w=320)
         cards.append(
             f'<div style="display:inline-block;margin:6px;padding:6px;background:#f8fafc;border:1px solid #cbd5e1;'
             f'border-radius:8px;text-align:center;vertical-align:top;">'
-            f'<img src="{uri}" style="max-height:150px;border-radius:4px;display:block;margin:0 auto;"/>'
-            f'<div style="font-size:11px;color:#475569;margin-top:4px;font-family:monospace;">{esc(p.name[:16])}… ({w}×{h})</div>'
+            f'<img src="{uri}" style="max-height:220px;border-radius:4px;display:block;margin:0 auto;"/>'
+            f'<div style="font-size:13.5px;color:#475569;margin-top:4px;font-family:monospace;">{esc(p.name[:16])}… ({w}×{h})</div>'
             f'</div>'
         )
     return f'<div style="{BASE_BOX}"><div style="font-weight:700;margin-bottom:6px;color:#1e293b;">{esc(title)}</div>{"".join(cards)}</div>'
@@ -206,16 +206,16 @@ def render_kv_cards(title: str, items: list[tuple[str, str, str]], accent: str =
     cards = []
     for label, val, sub in items:
         cards.append(
-            f'<div style="flex:1;min-width:155px;background:#f8fafc;border:1px solid #e2e8f0;'
+            f'<div style="flex:1;min-width:200px;background:#f8fafc;border:1px solid #e2e8f0;'
             f'border-top:3px solid {accent};border-radius:8px;padding:10px 12px;">'
-            f'<div style="font-size:11.5px;color:#64748b;">{esc(label)}</div>'
-            f'<div style="font-size:18px;font-weight:700;color:#0f172a;margin:2px 0;">{esc(val)}</div>'
-            f'<div style="font-size:11.5px;color:#475569;">{esc(sub)}</div>'
+            f'<div style="font-size:14px;color:#64748b;">{esc(label)}</div>'
+            f'<div style="font-size:24px;font-weight:700;color:#0f172a;margin:2px 0;">{esc(val)}</div>'
+            f'<div style="font-size:14px;color:#475569;">{esc(sub)}</div>'
             f'</div>'
         )
     return (
         f'<div style="{BASE_BOX}">'
-        f'<div style="font-weight:700;font-size:15px;color:{accent};margin-bottom:10px;">{esc(title)}</div>'
+        f'<div style="font-weight:700;font-size:19px;color:{accent};margin-bottom:10px;">{esc(title)}</div>'
         f'<div style="display:flex;flex-wrap:wrap;gap:10px;">{"".join(cards)}</div>'
         f'</div>'
     )
@@ -244,22 +244,22 @@ def render_tensor_table(batch: dict[str, torch.Tensor], title: str, extra_note: 
             bg = "#ffffff"
         rows_html.append(
             f'<tr style="background:{bg};">'
-            f'<td style="padding:7px 10px;border:1px solid #e2e8f0;font-family:monospace;font-weight:700;color:#0f172a;">{esc(k)}</td>'
-            f'<td style="padding:7px 10px;border:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;">{list(v.shape)}</td>'
-            f'<td style="padding:7px 10px;border:1px solid #e2e8f0;font-family:monospace;color:#475569;">{str(v.dtype).replace("torch.","")}</td>'
-            f'<td style="padding:7px 10px;border:1px solid #e2e8f0;color:#334155;">{desc_map.get(k, "")}<br/><span style="font-size:11.5px;color:#64748b;">{extra}</span></td>'
+            f'<td style="padding:10px 14px;border:1px solid #e2e8f0;font-family:monospace;font-weight:700;color:#0f172a;">{esc(k)}</td>'
+            f'<td style="padding:10px 14px;border:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;">{list(v.shape)}</td>'
+            f'<td style="padding:10px 14px;border:1px solid #e2e8f0;font-family:monospace;color:#475569;">{str(v.dtype).replace("torch.","")}</td>'
+            f'<td style="padding:10px 14px;border:1px solid #e2e8f0;color:#334155;">{desc_map.get(k, "")}<br/><span style="font-size:14px;color:#64748b;">{extra}</span></td>'
             f'</tr>'
         )
-    note_html = f'<div style="margin-top:8px;font-size:12.5px;color:#475569;background:#f8fafc;padding:8px 10px;border-radius:6px;">{extra_note}</div>' if extra_note else ""
+    note_html = f'<div style="margin-top:8px;font-size:15.5px;color:#475569;background:#f8fafc;padding:8px 10px;border-radius:6px;">{extra_note}</div>' if extra_note else ""
     return (
         f'<div style="{BASE_BOX}">'
-        f'<div style="font-weight:700;font-size:14.5px;color:#0f172a;margin-bottom:8px;">{esc(title)}</div>'
-        f'<table style="width:100%;border-collapse:collapse;font-size:12.5px;">'
+        f'<div style="font-weight:700;font-size:18.5px;color:#0f172a;margin-bottom:8px;">{esc(title)}</div>'
+        f'<table style="width:100%;border-collapse:collapse;font-size:15.5px;">'
         f'<thead><tr style="background:#f1f5f9;text-align:left;">'
-        f'<th style="padding:7px 10px;border:1px solid #cbd5e1;">张量键名</th>'
-        f'<th style="padding:7px 10px;border:1px solid #cbd5e1;">Shape</th>'
-        f'<th style="padding:7px 10px;border:1px solid #cbd5e1;">Dtype</th>'
-        f'<th style="padding:7px 10px;border:1px solid #cbd5e1;">含义与真实数值</th>'
+        f'<th style="padding:10px 14px;border:1px solid #cbd5e1;">张量键名</th>'
+        f'<th style="padding:10px 14px;border:1px solid #cbd5e1;">Shape</th>'
+        f'<th style="padding:10px 14px;border:1px solid #cbd5e1;">Dtype</th>'
+        f'<th style="padding:10px 14px;border:1px solid #cbd5e1;">含义与真实数值</th>'
         f'</tr></thead><tbody>{"".join(rows_html)}</tbody></table>'
         f'{note_html}</div>'
     )
@@ -282,31 +282,31 @@ def render_token_boundary(ids: torch.Tensor, labels: torch.Tensor, boundary_idx:
         if pos == boundary_idx:
             chips.append(
                 '<span style="display:inline-block;margin:3px 6px;padding:4px 8px;background:#dc2626;color:#fff;'
-                'font-weight:700;font-size:11.5px;border-radius:6px;">⚡ 监督分界线 (Loss 从这里开始!) ⚡</span>'
+                'font-weight:700;font-size:14.5px;border-radius:6px;">⚡ 监督分界线 (Loss 从这里开始!) ⚡</span>'
             )
         chips.append(
-            f'<span style="display:inline-block;margin:3px;padding:4px 7px;background:{bg};color:{fg};'
-            f'border:1px solid {bd};border-radius:6px;font-family:monospace;font-size:11.5px;vertical-align:top;">'
+            f'<span style="display:inline-block;margin:3px;padding:7px 11px;background:{bg};color:{fg};'
+            f'border:1px solid {bd};border-radius:6px;font-family:monospace;font-size:15px;vertical-align:top;">'
             f'<b>{esc(tok_txt)}</b><br/>'
-            f'<span style="font-size:10px;opacity:0.85;">pos={pos} | id={tid} | {tag}</span>'
+            f'<span style="font-size:12.5px;opacity:0.85;">pos={pos} | id={tid} | {tag}</span>'
             f'</span>'
         )
     return (
         f'<div style="{BASE_BOX}">'
-        f'<div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:6px;">{esc(title)}</div>'
-        f'<div style="line-height:2.1;">{"".join(chips)}</div>'
+        f'<div style="font-weight:700;font-size:18px;color:#0f172a;margin-bottom:6px;">{esc(title)}</div>'
+        f'<div style="line-height:2.4;">{"".join(chips)}</div>'
         f'</div>'
     )
 
 rows = "".join(
-    f'<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-family:monospace;font-weight:600;">{esc(k)}</td>'
-    f'<td style="padding:5px 10px;border:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;">{esc(str(v))}</td></tr>'
+    f'<tr><td style="padding:9px 14px;border:1px solid #e2e8f0;font-family:monospace;font-weight:600;">{esc(k)}</td>'
+    f'<td style="padding:9px 14px;border:1px solid #e2e8f0;font-family:monospace;color:#1d4ed8;">{esc(str(v))}</td></tr>'
     for k, v in special_info.items()
 )
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:15px;color:#1e293b;margin-bottom:8px;">✅ 已加载本地 Fast-RUA-4B-SFT AutoProcessor（Qwen3.5-4B）</div>'
-    f'<table style="border-collapse:collapse;font-size:12.5px;">{rows}</table>'
+    f'<div style="font-weight:700;font-size:19px;color:#1e293b;margin-bottom:8px;">✅ 已加载本地 Fast-RUA-4B-SFT AutoProcessor（Qwen3.5-4B）</div>'
+    f'<table style="border-collapse:collapse;font-size:15.5px;">{rows}</table>'
     f'</div>'
 )
 """,
@@ -348,14 +348,14 @@ show_html(render_kv_cards(
 ))
 
 bench_rows = "".join(
-    f'<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-family:monospace;font-weight:700;">{b}</td>'
-    f'<td style="padding:5px 10px;border:1px solid #e2e8f0;">{c:,} 条</td>'
-    f'<td style="padding:5px 10px;border:1px solid #e2e8f0;">{100*c/len(act_idx):.1f}%</td></tr>'
+    f'<tr><td style="padding:9px 14px;border:1px solid #e2e8f0;font-family:monospace;font-weight:700;">{b}</td>'
+    f'<td style="padding:9px 14px;border:1px solid #e2e8f0;">{c:,} 条</td>'
+    f'<td style="padding:9px 14px;border:1px solid #e2e8f0;">{100*c/len(act_idx):.1f}%</td></tr>'
     for b, c in act_benches.most_common()
 )
 show_html(
     f'<div style="{BASE_BOX}"><div style="font-weight:700;margin-bottom:6px;">四大仿真环境构成（训练集 33,932 条）</div>'
-    f'<table style="border-collapse:collapse;font-size:12.5px;">{bench_rows}</table></div>'
+    f'<table style="border-collapse:collapse;font-size:15.5px;">{bench_rows}</table></div>'
 )
 show_html(render_gallery(sorted((d_act / "sample_images").glob("*.jpg"))[:4], "官方 Fast-RUA-SFT-Action 真实仿真帧抽样（取自 images_00.tar）"))
 """,
@@ -369,8 +369,8 @@ act_row1 = next(r for r in act_val if r["id"] == "libero/libero/ep01241/t001")
 
 def render_raw_action_row(row: dict, header: str) -> str:
     blocks = [
-        f'<div style="font-weight:700;font-size:14.5px;color:#1d4ed8;margin-bottom:6px;">{esc(header)}</div>',
-        f'<div style="font-size:12px;color:#475569;margin-bottom:8px;">'
+        f'<div style="font-weight:700;font-size:18.5px;color:#1d4ed8;margin-bottom:6px;">{esc(header)}</div>',
+        f'<div style="font-size:15px;color:#475569;margin-bottom:8px;">'
         f'<b>id:</b> <code>{esc(row["id"])}</code> | '
         f'<b>images:</b> {len(row["images"])} 张 | '
         f'<b>tools:</b> {[t["function"]["name"] for t in row["tools"]]} | '
@@ -383,7 +383,7 @@ def render_raw_action_row(row: dict, header: str) -> str:
             body = fold_long_text(m["content"], head=260, tail=180, label="379行系统提示词手册")
             blocks.append(
                 f'<div style="margin:6px 0;padding:8px 10px;background:#f1f5f9;border-left:4px solid #64748b;border-radius:6px;">'
-                f'<div style="font-weight:700;color:#475569;font-size:12px;">messages[{i}] role="system"（训练时标 -100 忽略）</div>'
+                f'<div style="font-weight:700;color:#475569;font-size:15px;">messages[{i}] role="system"（训练时标 -100 忽略）</div>'
                 f'<pre style="{CODE_PRE}background:#fff;">{esc(body)}</pre></div>'
             )
         elif role == "user":
@@ -395,13 +395,13 @@ def render_raw_action_row(row: dict, header: str) -> str:
                     parts.append(fold_long_text(p.get("text", ""), head=500, tail=200, label="user文本"))
             blocks.append(
                 f'<div style="margin:6px 0;padding:8px 10px;background:#eff6ff;border-left:4px solid #3b82f6;border-radius:6px;">'
-                f'<div style="font-weight:700;color:#1d4ed8;font-size:12px;">messages[{i}] role="user"（训练时标 -100 忽略）</div>'
+                f'<div style="font-weight:700;color:#1d4ed8;font-size:15px;">messages[{i}] role="user"（训练时标 -100 忽略）</div>'
                 f'<pre style="{CODE_PRE}background:#fff;">{esc(chr(10).join(parts))}</pre></div>'
             )
         elif role == "tool":
             blocks.append(
                 f'<div style="margin:6px 0;padding:8px 10px;background:#f8fafc;border-left:4px solid #94a3b8;border-radius:6px;">'
-                f'<div style="font-weight:700;color:#475569;font-size:12px;">messages[{i}] role="tool"（仿真器返回输出，训练时标 -100 忽略）</div>'
+                f'<div style="font-weight:700;color:#475569;font-size:15px;">messages[{i}] role="tool"（仿真器返回输出，训练时标 -100 忽略）</div>'
                 f'<pre style="{CODE_PRE}background:#fff;">{esc(fold_long_text(str(m.get("content","")), head=450, tail=150, label="tool输出"))}</pre></div>'
             )
         elif role == "assistant":
@@ -421,9 +421,9 @@ def render_raw_action_row(row: dict, header: str) -> str:
             )
             blocks.append(
                 f'<div style="margin:6px 0;padding:8px 10px;background:{bg};border-left:4px solid {bd};border-radius:6px;">'
-                f'<div style="font-weight:700;color:{bd};font-size:12px;">messages[{i}] role="assistant" — {tag}</div>'
+                f'<div style="font-weight:700;color:{bd};font-size:15px;">messages[{i}] role="assistant" — {tag}</div>'
                 f'<div style="margin:5px 0;">{c_badge}</div>'
-                f'<div style="font-size:11.5px;color:#166534;font-weight:600;margin-top:4px;">assistant.tool_calls[0].function.arguments.code:</div>'
+                f'<div style="font-size:14.5px;color:#166534;font-weight:600;margin-top:4px;">assistant.tool_calls[0].function.arguments.code:</div>'
                 f'<pre style="{CODE_PRE}background:#dcfce7;color:#14532d;">{esc(code_str)}</pre></div>'
             )
     return f'<div style="{BASE_BOX}">{"".join(blocks)}</div>'
@@ -450,11 +450,11 @@ prompt_folded = fold_long_text(act_prompt, head=360, tail=680, label="Prompt 前
 
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:14.5px;color:#1d4ed8;margin-bottom:8px;">'
+    f'<div style="font-weight:700;font-size:18.5px;color:#1d4ed8;margin-bottom:8px;">'
     f'形态 ②：apply_chat_template(..., enable_thinking=False) 完整边界视图（Action 样本 t000）</div>'
-    f'<div style="font-size:12px;color:#475569;margin-bottom:4px;"><b>【第一段】Prompt 前缀（共 {len(act_prompt):,} 字符，全部标为 -100 不算 Loss；注意结尾强制拼出空思考框！）</b></div>'
+    f'<div style="font-size:15px;color:#475569;margin-bottom:4px;"><b>【第一段】Prompt 前缀（共 {len(act_prompt):,} 字符，全部标为 -100 不算 Loss；注意结尾强制拼出空思考框！）</b></div>'
     f'<pre style="{CODE_PRE}background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">{highlight_special_tokens(prompt_folded)}</pre>'
-    f'<div style="font-size:12px;color:#15803d;margin:8px 0 4px;"><b>【第二段】监督目标区（共 {len(act_target_text)} 字符，labels 填真实 ID，唯一算 Loss 的部分！）</b></div>'
+    f'<div style="font-size:15px;color:#15803d;margin:8px 0 4px;"><b>【第二段】监督目标区（共 {len(act_target_text)} 字符，labels 填真实 ID，唯一算 Loss 的部分！）</b></div>'
     f'<pre style="{CODE_PRE}background:#dcfce7;color:#14532d;border:2px solid #22c55e;">{highlight_special_tokens(act_target_text)}</pre>'
     f'</div>'
 )
@@ -550,13 +550,13 @@ t2_last = reas_row2["messages"][-1]
 t2_code = t2_last["tool_calls"][0]["function"]["arguments"]["code"]
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:14.5px;color:#0f766e;margin-bottom:6px;">'
+    f'<div style="font-weight:700;font-size:18.5px;color:#0f766e;margin-bottom:6px;">'
     f'样本 2B：复杂中途纠偏 (libero/libero/ep02585/t002) — 为什么 Action-Reasoning 这么香！</div>'
-    f'<div style="font-size:12px;color:#475569;margin-bottom:8px;">共 {len(reas_row2["messages"])} 条消息、{len(reas_row2["images"])} 张图。前 {len(reas_row2["messages"])-1} 条历史已省略，直接看最终监督轮次：</div>'
+    f'<div style="font-size:15px;color:#475569;margin-bottom:8px;">共 {len(reas_row2["messages"])} 条消息、{len(reas_row2["images"])} 张图。前 {len(reas_row2["messages"])-1} 条历史已省略，直接看最终监督轮次：</div>'
     f'<div style="background:#ccfbf1;color:#115e59;padding:10px 12px;border-radius:8px;border:1px solid #5eead4;margin-bottom:8px;">'
     f'<b>assistant.content（2 句极简纠偏观察，仅 {len(t2_last["content"])} 字符）：</b><br/>'
     f'{esc(t2_last["content"])}</div>'
-    f'<div style="font-size:12px;font-weight:700;color:#166534;">紧跟其后的 assistant.tool_calls[0].code：</div>'
+    f'<div style="font-size:15px;font-weight:700;color:#166534;">紧跟其后的 assistant.tool_calls[0].code：</div>'
     f'<pre style="{CODE_PRE}background:#dcfce7;color:#14532d;">{esc(t2_code)}</pre>'
     f'</div>'
 )
@@ -581,13 +581,13 @@ reas_tool_part  = reas_target_text[tc_pos:]
 
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:14.5px;color:#0f766e;margin-bottom:8px;">'
+    f'<div style="font-weight:700;font-size:18.5px;color:#0f766e;margin-bottom:8px;">'
     f'形态 ②：apply_chat_template(..., enable_thinking=False) 完整边界视图（Action-Reasoning t000）</div>'
-    f'<div style="font-size:12px;color:#475569;margin-bottom:4px;"><b>【第一段】Prompt 前缀（共 {len(reas_prompt):,} 字符，全部标 -100；注意同样以空 &lt;think&gt; 结尾！）</b></div>'
+    f'<div style="font-size:15px;color:#475569;margin-bottom:4px;"><b>【第一段】Prompt 前缀（共 {len(reas_prompt):,} 字符，全部标 -100；注意同样以空 &lt;think&gt; 结尾！）</b></div>'
     f'<pre style="{CODE_PRE}background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">{highlight_special_tokens(fold_long_text(reas_prompt, head=300, tail=580, label="Prompt 前缀"))}</pre>'
-    f'<div style="font-size:12px;color:#0f766e;margin:8px 0 4px;"><b>【第二段 A】监督目标的前半截：assistant.content 可见短计划（算 Loss！）</b></div>'
+    f'<div style="font-size:15px;color:#0f766e;margin:8px 0 4px;"><b>【第二段 A】监督目标的前半截：assistant.content 可见短计划（算 Loss！）</b></div>'
     f'<pre style="{CODE_PRE}background:#ccfbf1;color:#115e59;border:2px solid #14b8a6;">{esc(reas_prose_part)}</pre>'
-    f'<div style="font-size:12px;color:#15803d;margin:8px 0 4px;"><b>【第二段 B】监督目标的后半截：&lt;tool_call&gt; 代码 + &lt;|im_end|&gt;（算 Loss！）</b></div>'
+    f'<div style="font-size:15px;color:#15803d;margin:8px 0 4px;"><b>【第二段 B】监督目标的后半截：&lt;tool_call&gt; 代码 + &lt;|im_end|&gt;（算 Loss！）</b></div>'
     f'<pre style="{CODE_PRE}background:#dcfce7;color:#14532d;border:2px solid #22c55e;">{highlight_special_tokens(reas_tool_part)}</pre>'
     f'</div>'
 )
@@ -667,14 +667,14 @@ show_html(render_kv_cards(
 ))
 
 topic_rows = "".join(
-    f'<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-family:monospace;font-weight:700;">{k}</td>'
-    f'<td style="padding:5px 10px;border:1px solid #e2e8f0;">{v:,} 条</td>'
-    f'<td style="padding:5px 10px;border:1px solid #e2e8f0;">{100*v/vqa_src["trainable"]:.1f}%</td></tr>'
+    f'<tr><td style="padding:9px 14px;border:1px solid #e2e8f0;font-family:monospace;font-weight:700;">{k}</td>'
+    f'<td style="padding:9px 14px;border:1px solid #e2e8f0;">{v:,} 条</td>'
+    f'<td style="padding:9px 14px;border:1px solid #e2e8f0;">{100*v/vqa_src["trainable"]:.1f}%</td></tr>'
     for k, v in sorted(vqa_src["topics"].items(), key=lambda kv: -kv[1])
 )
 show_html(
     f'<div style="{BASE_BOX}"><div style="font-weight:700;margin-bottom:6px;">9 大 VQA 子集构成（重点强化空间理解、物体定位与读图推理）</div>'
-    f'<table style="border-collapse:collapse;font-size:12.5px;">{topic_rows}</table></div>'
+    f'<table style="border-collapse:collapse;font-size:15.5px;">{topic_rows}</table></div>'
 )
 show_html(render_gallery(sorted((d_vqa / "sample_images").glob("*.jpg"))[:4], "官方 Fast-RUA-SFT-VQA 真实图片抽样（含 Super-CLEVR 3D 场景）"))
 """,
@@ -684,7 +684,7 @@ show_html(render_gallery(sorted((d_vqa / "sample_images").glob("*.jpg"))[:4], "�
         """# Cell 3.2: 形态 ① —— Fast-RUA-SFT-VQA 原始 answers.jsonl 样本（带精确匹配的真实原图 902.jpg！）
 vqa_row = vqa_samples[46]  # Super-CLEVR/train-00000-of-00003/902 —— 精准匹配到 sample_images/902.jpg！
 vqa_img_path = d_vqa / "sample_images" / "902.jpg"
-vqa_uri, (vw, vh) = img_to_data_uri(vqa_img_path, max_w=340)
+vqa_uri, (vw, vh) = img_to_data_uri(vqa_img_path, max_w=420)
 
 user_q = "".join(p["text"] for p in vqa_row["messages"][0]["content"] if p.get("type") == "text").strip()
 teacher_decoded = tokenizer.decode(vqa_row["teacher_ids"])
@@ -692,13 +692,13 @@ think_part, sep, final_part = teacher_decoded.partition("</think>\\n\\n")
 
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:14.5px;color:#b45309;margin-bottom:8px;">'
+    f'<div style="font-weight:700;font-size:18.5px;color:#b45309;margin-bottom:8px;">'
     f'形态 ①：官方 VQA 原始样本（{esc(vqa_row["id"])}，带 100% 匹配的真实原图！）</div>'
     f'<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;">'
     f'<div style="flex:0 0 auto;"><img src="{vqa_uri}" style="border-radius:8px;border:1px solid #cbd5e1;"/>'
-    f'<div style="font-size:11.5px;color:#475569;margin-top:4px;">真实原图: 902.jpg ({vw}×{vh})</div></div>'
+    f'<div style="font-size:14px;color:#475569;margin-top:4px;">真实原图: 902.jpg ({vw}×{vh})</div></div>'
     f'<div style="flex:1;min-width:280px;">'
-    f'<div style="font-size:12px;color:#475569;margin-bottom:6px;">'
+    f'<div style="font-size:15px;color:#475569;margin-bottom:6px;">'
     f'<b>顶层字段：</b><code>{list(vqa_row.keys())}</code><br/>'
     f'<b>topic:</b> <code>{vqa_row["topic"]}</code> | <b>reasoning_effort:</b> <code>{vqa_row["reasoning_effort"]}</code> | '
     f'<b>teacher_ids 长度:</b> <b>{len(vqa_row["teacher_ids"]):,} tokens</b></div>'
@@ -725,13 +725,13 @@ assert vqa_prompt.endswith("<think>\\n"), f"Unexpected VQA prompt tail: {vqa_pro
 
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:14.5px;color:#b45309;margin-bottom:8px;">'
+    f'<div style="font-weight:700;font-size:18.5px;color:#b45309;margin-bottom:8px;">'
     f'形态 ②：VQA 样本 apply_chat_template(..., enable_thinking=True) + teacher_ids 拼接视图</div>'
-    f'<div style="font-size:12px;color:#475569;margin-bottom:4px;"><b>【第一段】Prompt 前缀（极短！仅 {len(vqa_prompt)} 字符，标 -100；注意末尾只开了 &lt;think&gt;\\n 没闭合！）</b></div>'
+    f'<div style="font-size:15px;color:#475569;margin-bottom:4px;"><b>【第一段】Prompt 前缀（极短！仅 {len(vqa_prompt)} 字符，标 -100；注意末尾只开了 &lt;think&gt;\\n 没闭合！）</b></div>'
     f'<pre style="{CODE_PRE}background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">{highlight_special_tokens(vqa_prompt)}</pre>'
-    f'<div style="font-size:12px;color:#b45309;margin:8px 0 4px;"><b>【第二段 A】紧接在 &lt;think&gt;\\n 后的思考链（teacher_ids 前半段，全部算 Loss！）</b></div>'
+    f'<div style="font-size:15px;color:#b45309;margin:8px 0 4px;"><b>【第二段 A】紧接在 &lt;think&gt;\\n 后的思考链（teacher_ids 前半段，全部算 Loss！）</b></div>'
     f'<pre style="{CODE_PRE}background:#fef3c7;color:#78350f;border:2px solid #f59e0b;">{esc(fold_long_text(think_part, head=360, tail=260, label="思考链正文"))}</pre>'
-    f'<div style="font-size:12px;color:#15803d;margin:8px 0 4px;"><b>【第二段 B】闭合思考并给出最终答案（teacher_ids 后半段，全部算 Loss！）</b></div>'
+    f'<div style="font-size:15px;color:#15803d;margin:8px 0 4px;"><b>【第二段 B】闭合思考并给出最终答案（teacher_ids 后半段，全部算 Loss！）</b></div>'
     f'<pre style="{CODE_PRE}background:#dcfce7;color:#14532d;border:2px solid #22c55e;">{highlight_special_tokens(sep + final_part)}</pre>'
     f'</div>'
 )
@@ -808,10 +808,10 @@ comp_rows = [
 
 trs = "".join(
     f'<tr>'
-    f'<td style="padding:7px 10px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#1e293b;">{esc(dim)}</td>'
-    f'<td style="padding:7px 10px;border:1px solid #cbd5e1;background:#eff6ff;color:#1e3a8a;">{esc(a)}</td>'
-    f'<td style="padding:7px 10px;border:1px solid #cbd5e1;background:#f0fdfa;color:#115e59;">{esc(b)}</td>'
-    f'<td style="padding:7px 10px;border:1px solid #cbd5e1;background:#fffbeb;color:#78350f;">{esc(c)}</td>'
+    f'<td style="padding:10px 14px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;color:#1e293b;">{esc(dim)}</td>'
+    f'<td style="padding:10px 14px;border:1px solid #cbd5e1;background:#eff6ff;color:#1e3a8a;">{esc(a)}</td>'
+    f'<td style="padding:10px 14px;border:1px solid #cbd5e1;background:#f0fdfa;color:#115e59;">{esc(b)}</td>'
+    f'<td style="padding:10px 14px;border:1px solid #cbd5e1;background:#fffbeb;color:#78350f;">{esc(c)}</td>'
     f'</tr>'
     for dim, a, b, c in comp_rows
 )
@@ -821,7 +821,7 @@ def bar_row(name: str, sup: int, tot: int, color: str) -> str:
     vis_pct = max(pct, 1.2)
     return (
         f'<div style="margin:8px 0;">'
-        f'<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;">'
+        f'<div style="display:flex;justify-content:space-between;font-size:15.5px;margin-bottom:3px;">'
         f'<b>{esc(name)}</b><span>监督 <b>{sup:,}</b> / 总长 {tot:,} tokens（<b>{pct:.2f}%</b> 算 Loss）</span></div>'
         f'<div style="width:100%;height:18px;background:#e2e8f0;border-radius:9px;overflow:hidden;">'
         f'<div style="width:{vis_pct:.2f}%;height:100%;background:{color};"></div></div></div>'
@@ -831,8 +831,8 @@ naive_action_share = 100 * act_sup_med / (act_sup_med + vqa_ans_med)
 
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:15.5px;color:#0f172a;margin-bottom:10px;">📊 三大官方 SFT 数据集全景对比矩阵</div>'
-    f'<table style="width:100%;border-collapse:collapse;font-size:12.5px;">'
+    f'<div style="font-weight:700;font-size:20px;color:#0f172a;margin-bottom:10px;">📊 三大官方 SFT 数据集全景对比矩阵</div>'
+    f'<table style="width:100%;border-collapse:collapse;font-size:15.5px;">'
     f'<thead><tr>'
     f'<th style="padding:8px 10px;border:1px solid #94a3b8;background:#e2e8f0;text-align:left;">对比维度</th>'
     f'<th style="padding:8px 10px;border:1px solid #94a3b8;background:#dbeafe;color:#1e40af;text-align:left;">① Fast-RUA-SFT-Action</th>'
@@ -844,11 +844,11 @@ show_html(
 
 show_html(
     f'<div style="{BASE_BOX}">'
-    f'<div style="font-weight:700;font-size:14.5px;color:#0f172a;margin-bottom:8px;">📈 直观对比：监督 Token 占比悬殊（这也是 Fast-RUA 两个核心算法技巧的由来！）</div>'
+    f'<div style="font-weight:700;font-size:18.5px;color:#0f172a;margin-bottom:8px;">📈 直观对比：监督 Token 占比悬殊（这也是 Fast-RUA 两个核心算法技巧的由来！）</div>'
     + bar_row("① Fast-RUA-SFT-Action (t000)", act_sup_n, act_tot_n, "#2563eb")
     + bar_row("② Fast-RUA-SFT-Action-Reasoning (t000)", reas_sup_n, reas_tot_n, "#0d9488")
     + bar_row("③ Fast-RUA-SFT-VQA (Super-CLEVR 902)", vqa_sup_n, vqa_tot_n, "#d97706")
-    + f'<div style="margin-top:12px;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;font-size:13px;color:#7f1d1d;">'
+    + f'<div style="margin-top:12px;padding:10px 12px;background:#fef2f2;border-left:4px solid #dc2626;border-radius:6px;font-size:16px;color:#7f1d1d;">'
     f'<b>💡 现场算笔账 —— 为什么必须做“分源独立归一化” (<code>0.5 * action_loss + 0.5 * vqa_loss</code>)？</b><br/>'
     f'1 条 Action 样本中位数仅 <b>{act_sup_med}</b> 个监督 token，而 1 条 VQA 样本中位数约 <b>{vqa_ans_med:,}</b> 个监督 token！<br/>'
     f'如果直接混在一起按所有 token 求平均，机器人 Action 的梯度权重会被稀释到只剩 <b>{naive_action_share:.1f}%</b>，90%+ 的梯度全被 VQA 吞掉！<br/>'
