@@ -2,7 +2,7 @@
 # Repo-local environment isolation: keeps all keys, caches, runtimes, and outputs
 # strictly inside /data/maxlium/RUA_test (nothing written to $HOME).
 
-RUA_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RUA_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export RUA_REPO_ROOT
 
 export RUA_STATE_DIR="${RUA_REPO_ROOT}/.local_state"
@@ -48,7 +48,7 @@ export ORA_LOCAL_ROOT="${RUA_REPO_ROOT}/ora-local"
 export ORA_GPU_PREFIX="${RUA_STATE_DIR}/gpu"
 export ORA_OUTPUTS_ROOT="${RUA_STATE_DIR}/outputs"
 export ORA_WORKSPACE_ROOT="${RUA_STATE_DIR}/workspace"
-export ORA_HOSTS_DIR="${RUA_REPO_ROOT}/config/hosts"
+export ORA_HOSTS_DIR="${RUA_REPO_ROOT}/ora_lab/config/hosts"
 export ORA_CELL_LOCK="${RUA_STATE_DIR}/cell/cell.lock"
 export ORA_CELL_APPROVALS="${RUA_STATE_DIR}/cell/approvals"
 export ORA_CELL_ALERTS="${RUA_STATE_DIR}/cell/alerts.json"

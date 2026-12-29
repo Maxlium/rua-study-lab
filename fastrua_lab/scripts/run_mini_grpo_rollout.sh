@@ -4,9 +4,9 @@
 # Reuses a single vLLM (GPU 1) + SAM3 (GPU 0) + local_gateway instance, then shuts all services down.
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../env_fastrua.sh
-source "${REPO_ROOT}/env_fastrua.sh"
+source "${REPO_ROOT}/fastrua_lab/env_fastrua.sh"
 # shellcheck source=/dev/null
 source "${FASTRUA_STATE_DIR}/config/harness_env.sh"
 

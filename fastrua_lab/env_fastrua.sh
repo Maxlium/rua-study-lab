@@ -2,7 +2,7 @@
 # Dedicated environment isolation for Fast-RUA ONLY.
 # Completely separated from ORA's `.local_state/` and `$HOME`.
 
-RUA_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RUA_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export RUA_REPO_ROOT
 
 export FASTRUA_STATE_DIR="${RUA_REPO_ROOT}/.fast_rua_state"

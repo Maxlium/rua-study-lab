@@ -6,9 +6,9 @@
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 # shellcheck source=../env.sh
-source "${REPO_ROOT}/env.sh"
+source "${REPO_ROOT}/ora_lab/env.sh"
 
 PREFIX="${ORA_GPU_PREFIX}"
 mkdir -p "${PREFIX}/sources" "${PREFIX}/envs"

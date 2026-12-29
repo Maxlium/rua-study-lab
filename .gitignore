@@ -7,9 +7,8 @@
 *api-key*
 *credential*
 
-# Downloaded third-party repos, runtimes, virtualenvs, and local tools
-ORA/
-Fast-RUA/
+# Downloaded local runtimes, virtualenvs, and local tools
+# (ORA/ and Fast-RUA/ are tracked cleanly as Git Submodules in .gitmodules!)
 ora-local/
 tools/
 envs/

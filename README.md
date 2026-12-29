@@ -2,7 +2,37 @@
 
 本仓库记录了在 **Linux + 双 RTX 4090（2×24 GB）** 工作站上，系统学习与实验两大主流开源 **RUA（Robot-Use Agent）** 框架——[**ORA (`fast-rua/ORA`)**](https://github.com/fast-rua/ORA) 与 [**Fast-RUA (`roboterax/Fast-RUA`, arXiv:2612.06021)**](https://github.com/roboterax/Fast-RUA)——的完整仿真复现实验、环境隔离方案、算法源码笔记与可视化成果。
 
-> **在线/本地成果展示首页**：直接用浏览器打开 [**`docs/index.html`**](docs/index.html)（已适配 GitHub Pages，零外部 CDN 依赖，可离线浏览与分享）。
+> **三页互通学习展示网站**（零外部 CDN，可离线打开 / GitHub Pages 直出）：
+> - ⚖️ [**对比总览主页 (`docs/index.html`)**](docs/index.html)
+> - 🚀 [**Fast-RUA 超详细全链路学习百科 (`docs/fast_rua_guide.html`)**](docs/fast_rua_guide.html)
+> - 🛠️ [**ORA 精简学习笔记 (`docs/ora_guide.html`)**](docs/ora_guide.html)
+
+---
+
+## 对称项目结构（`ORA` 与 `Fast-RUA` 均作为 Git Submodule 正式追踪）
+
+```text
+RUA_test/
+├── ORA/                # Git Submodule -> fast-rua/ORA（精确锁定学习时的 commit）
+├── Fast-RUA/           # Git Submodule -> roboterax/Fast-RUA（精确锁定学习时的 commit）
+├── ora_lab/            # ORA 专题实验：env.sh, run_ora.sh, config/hosts/, scripts/
+├── fastrua_lab/        # Fast-RUA 专题实验：env_fastrua.sh, run_fastrua_eval.sh, scripts/
+├── docs/               # 3 个展示网页 + SFT 数据集大字版彩色 Notebook + ORA 深度报告
+└── hardware/           # 硬件预留（UR7e + AgileX Pika 夹爪 + 自制 3D 打印法兰）
+```
+
+> **克隆方式**：`git clone --recursive <repo-url>` 即可同时拉取精确版本的 `ORA/` 和 `Fast-RUA/` 子模块，同时不会把 700 MB 的 `.venv` 或 API Key 混进仓库。
+> **环境 100% 物理隔离原则**：ORA 所有缓存/环境/密钥严格落在 `.local_state/`，Fast-RUA 严格落在 `.fast_rua_state/`，互不交叉，零 `$HOME` 污染。
+
+---
+
+## 分支结构说明
+
+| 分支 | 定位与包含内容 |
+| :--- | :--- |
+| **`main`** *(默认总览)* | 完整对称仓库：`ORA/` + `Fast-RUA/` 双子模块、`ora_lab/` + `fastrua_lab/`、全部 3 个网页与文档、`hardware/` |
+| **`ora`** | 纯净 **ORA** 专题分支：`ORA/` 子模块 + `ora_lab/` + ORA 文档与展示页 + `hardware/` |
+| **`fastRUA`** | 纯净 **Fast-RUA** 专题分支：`Fast-RUA/` 子模块 + `fastrua_lab/` + Fast-RUA 百科、SFT Notebook 与展示页 + `hardware/` |
 
 ---
 
@@ -16,56 +46,27 @@
 
 ---
 
-## 分支结构说明（清晰隔离，按需切换）
+## 快速复用命令
 
-| 分支 | 定位与包含内容 |
-| :--- | :--- |
-| **`main`** *(默认总览)* | 完整汇总仓库：包含展示主页 `docs/index.html`、ORA 与 Fast-RUA 全部文档/脚本与硬件资产 |
-| **`ora`** | 专注 **ORA** 仿真学习分支：环境隔离（`env.sh` / `run_ora.sh`）、轻量 GPU LIBERO+cuRobo V2 安装脚本、9 工具 vs 17 工具对比报告与 ORA 架构指南 |
-| **`fastRUA`** | 专注 **Fast-RUA** 全链路算法学习分支：完全独立隔离环境（`env_fastrua.sh`）、本地 4B 推理评估、三大官方 SFT 数据集彩色分析 Notebook、Mini SFT 与 Mini GRPO 实验脚本 |
-
-> **环境 100% 物理隔离原则**：ORA 所有缓存/环境/密钥严格落在 `.local_state/`，Fast-RUA 严格落在 `.fast_rua_state/`，均已 `.gitignore`，绝不互相污染，也不污染 `$HOME`。
-
----
-
-## 核心学习网页与可视化产物（零外部 CDN，可离线打开 / GitHub Pages 直出）
-
-- ⚖️ **[ORA vs Fast-RUA 对比总览主页 (`docs/index.html`)](docs/index.html)** — 同任务实测擂台、范式差异、双 4090 科研策略与三页互链导航
-- 🚀 **[Fast-RUA 超详细全链路学习百科 (`docs/fast_rua_guide.html`)](docs/fast_rua_guide.html)** — 带左侧目录，完整沉淀 4 阶段全部流程图、概念扫盲、核心源码逐行注释、7 轮真实代码、`<think>` 机制与 Mini SFT / GRPO 实测
-- 🛠️ **[ORA 精简学习笔记 (`docs/ora_guide.html`)](docs/ora_guide.html)** — 扼要复盘 ORA 9 工具 vs 17 工具轻装仿真实验与 DeepSeek 长思考瓶颈
-- 📓 **[Fast-RUA 三大官方 SFT 数据集深度解剖 Notebook (`docs/fastrua_sft_datasets_analysis.ipynb`)](docs/fastrua_sft_datasets_analysis.ipynb)** — 已执行保存全部输出与大字版彩色高亮
-- 📊 **[ORA 9 工具 vs 17 工具 GPU LIBERO 对比报告 (`docs/libero_goal_0_gpu_comparison.html`)](docs/libero_goal_0_gpu_comparison.html)**
-- 🔍 **[ORA 9 工具单次运行可视化流程图 (`docs/libero_goal_0_visual_report.html`)](docs/libero_goal_0_visual_report.html)**
-- 🧭 **[ORA 整体代码架构图文指南 (`docs/ora_architecture_guide.html`)](docs/ora_architecture_guide.html)**
-
----
-
-## 快速复用命令（本地复现实验）
-
-### Fast-RUA（完全独立于 ORA）
+### Fast-RUA（`fastrua_lab/`，完全独立于 ORA）
 ```bash
 # 1. 在 .fast_rua_state/ 内安装隔离推理环境并下载 Fast-RUA-4B-SFT
-bash scripts/setup_fastrua_infer.sh
+bash fastrua_lab/scripts/setup_fastrua_infer.sh
 
-# 2. 双 4090 一键评测 LIBERO（GPU 1 跑 vLLM，GPU 0 跑 SAM 3 + EGL，跑完自动释放显存）
-TASK=libero_goal_t0 SEED=0 bash run_fastrua_eval.sh
+# 2. 双 4090 一键评测 LIBERO（GPU 1 跑 vLLM，GPU 0 跑 SAM 3 + EGL，退出自动释放显存）
+TASK=libero_goal_t0 SEED=0 bash fastrua_lab/run_fastrua_eval.sh
 
 # 3. 终端友好查看 local_gateway 录下的任意一轮请求/响应 JSON
-.fast_rua_state/envs/harness/bin/python scripts/inspect_gateway_record.py --no-system 00000
+.fast_rua_state/envs/harness/bin/python fastrua_lab/scripts/inspect_gateway_record.py --no-system 00000
 
-# 4. 单卡 4090 极速体验 5 步 Concise SFT / 1 步 Online GRPO 策略梯度更新
-CUDA_VISIBLE_DEVICES=1 .fast_rua_state/envs/server/bin/python scripts/demo_mini_sft_4b.py
-bash scripts/run_mini_grpo_rollout.sh && \
-CUDA_VISIBLE_DEVICES=1 .fast_rua_state/envs/server/bin/python scripts/demo_mini_grpo_4b.py
+# 4. 单卡 4090 极速体验 5 步 Concise SFT / 双 4090 端到端 1 步 Online GRPO
+CUDA_VISIBLE_DEVICES=1 .fast_rua_state/envs/server/bin/python fastrua_lab/scripts/demo_mini_sft_4b.py
+bash fastrua_lab/scripts/run_mini_grpo_rollout.sh && \
+CUDA_VISIBLE_DEVICES=1 .fast_rua_state/envs/server/bin/python fastrua_lab/scripts/demo_mini_grpo_4b.py
 ```
 
-### ORA（仿真分析）
+### ORA（`ora_lab/`）
 ```bash
-./run_ora.sh doctor --env local
-./run_ora.sh local --confirm-launch
+./ora_lab/run_ora.sh doctor --env local
+./ora_lab/run_ora.sh local --confirm-launch
 ```
-
----
-
-## 硬件预留（后续实机阶段）
-`hardware/` 目录预留了 UR7e 铭牌照片、AgileX Pika 夹爪实物照及自制 3D 打印转接法兰（OpenSCAD / STL / 切片参数），后续进入实机阶段可直接衔接。

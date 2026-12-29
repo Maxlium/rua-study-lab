@@ -10,9 +10,9 @@
 #   bash run_fastrua_eval.sh stop                      # stop any lingering SAM3 server
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./env_fastrua.sh
-source "${REPO_ROOT}/env_fastrua.sh"
+source "${SCRIPT_DIR}/env_fastrua.sh"
 
 if [[ "${1:-}" == "stop" ]]; then
   bash "${FASTRUA_REPO_DIR}/harness/scripts/sam3_service.sh" stop "${SAM3_PORT:-18300}" || true

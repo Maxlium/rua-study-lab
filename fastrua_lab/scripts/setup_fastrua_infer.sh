@@ -12,9 +12,9 @@
 #   bash scripts/setup_fastrua_infer.sh config         # only harness_env.sh generation
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../env_fastrua.sh
-source "${REPO_ROOT}/env_fastrua.sh"
+source "${REPO_ROOT}/fastrua_lab/env_fastrua.sh"
 
 MODEL_REPO_MS="${MODEL_REPO_MS:-haodong123/Fast-RUA-4B-SFT}"
 MODEL_REPO_HF="${MODEL_REPO_HF:-Haodong082399/Fast-RUA-4B-SFT}"
