@@ -30,3 +30,6 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+
+# Ignored only on the ora branch (tracked on main and fastRUA)
+Fast-RUA/
